@@ -1,0 +1,360 @@
+# from your Next.js project root
+npm install framer-motion swiper canvas-confetti
+# or with yarn
+yarn add framer-motion swiper canvas-confetti
+// components/HeroIntro.jsx
+import React, { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Swiper, SwiperSlide } from "swiper/react";
+import SwiperCore, { EffectCoverflow } from "swiper";
+import "swiper/css";
+import "swiper/css/effect-coverflow";
+import confetti from "canvas-confetti";
+
+SwiperCore.use([EffectCoverflow]);
+
+const luxuryGrad = "bg-gradient-to-br from-[#3b0764] via-[#7c3aed] to-[#ff6b6b]";
+
+export default function HeroIntro({ onChooseCategory }) {
+  const [phase, setPhase] = useState("intro"); // 'intro' -> 'carousel'
+  const introRef = useRef();
+
+  useEffect(() => {
+    // auto move from intro to carousel after animation (or keep user-driven)
+    const t = setTimeout(() => setPhase("carousel"), 2300);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <section className={`min-h-[58vh] flex items-center justify-center ${luxuryGrad} text-white px-4`}>
+      <div className="max-w-5xl w-full">
+        <AnimatePresence mode="wait">
+          {phase === "intro" && (
+            <motion.div
+              key="intro"
+              initial={{ opacity: 0, y: -120 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+              ref={introRef}
+              className="text-center"
+            >
+              <motion.h1
+                initial={{ y: -40, rotateX: 6 }}
+                animate={{ y: 0, rotateX: 0 }}
+                transition={{ type: "spring", stiffness: 80, damping: 12 }}
+                className="text-3xl md:text-5xl font-extrabold tracking-tight drop-shadow-lg"
+              >
+                HELLO SWITEE — WHAT'S THE SPECIAL DAY?
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.9 }}
+                transition={{ delay: 0.5 }}
+                className="mt-4 text-sm md:text-lg max-w-2xl mx-auto"
+              >
+                Slide to choose • Birthday / Love / Marriage — pick one to begin.
+              </motion.p>
+            </motion.div>
+          )}
+
+          {phase === "carousel" && (
+            <motion.div
+              key="carousel"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.6 }}
+              className="mt-8"
+            >
+              <div className="max-w-4xl mx-auto">
+                <Swiper
+                  effect={"coverflow"}
+                  grabCursor={true}
+                  centeredSlides={true}
+                  slidesPerView={1.4}
+                  coverflowEffect={{
+                    rotate: 18,
+                    stretch: 0,
+                    depth: 160,
+                    modifier: 1,
+                    slideShadows: false,
+                  }}
+                  spaceBetween={20}
+                >
+                  {[
+                    { key: "BIRTHDAY", sub: "Celebrate the day", colorFrom: "#ffd166", colorTo: "#f94144" },
+                    { key: "LOVE", sub: "Say it from heart", colorFrom: "#ffafcc", colorTo: "#9b5de5" },
+                    { key: "MARRIAGE", sub: "A lifetime note", colorFrom: "#ffde7d", colorTo: "#6a0572" },
+                  ].map((c) => (
+                    <SwiperSlide key={c.key}>
+                      <motion.button
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => {
+                          // small confetti burst and callback
+                          confetti({
+                            particleCount: 30,
+                            spread: 60,
+                            origin: { y: 0.35 },
+                            colors: ["#ffd700", "#fff6b8", "#ff6b6b"],
+                          });
+                          // slight delay for sparkle effect before callback
+                          setTimeout(() => onChooseCategory(c.key), 280);
+                        }}
+                        className="relative rounded-3xl p-8 w-[300px] h-[200px] flex flex-col items-start justify-between shadow-2xl"
+                        style={{
+                          background: `linear-gradient(135deg, ${c.colorFrom}, ${c.colorTo})`,
+                          transformStyle: "preserve-3d",
+                          border: "1px solid rgba(255,255,255,0.12)",
+                        }}
+                      >
+                        <div style={{ transform: "translateZ(26px)" }}>
+                          <h2 className="text-2xl md:text-3xl font-bold">{c.key}</h2>
+                          <p className="mt-2 text-sm md:text-md opacity-95">{c.sub}</p>
+                        </div>
+
+                        <div style={{ transform: "translateZ(12px)" }} className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm grid place-items-center text-sm font-semibold">→</div>
+                          <span className="text-xs opacity-90">Slide / Tap to choose</span>
+                        </div>
+
+                        {/* small gold rim */}
+                        <div
+                          style={{
+                            position: "absolute",
+                            right: -18,
+                            top: -18,
+                            width: 80,
+                            height: 80,
+                            borderRadius: 999,
+                            boxShadow: "0 40px 80px rgba(0,0,0,0.25)",
+                            border: "6px solid rgba(255, 230, 140, 0.12)",
+                            transform: "translateZ(8px)",
+                          }}
+                        />
+                      </motion.button>
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+
+// components/LanguageSelect.jsx
+import React from "react";
+import { motion } from "framer-motion";
+
+export default function LanguageSelect({ onChooseLang }) {
+  const langs = [
+    { id: "mal", label: "MALAYALAM" },
+    { id: "eng", label: "ENGLISH" },
+    { id: "hin", label: "HINDI" },
+  ];
+
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center px-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-xl max-w-3xl w-full text-center text-white"
+      >
+        <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-4">WHAT LANGUAGE YOU PREFER?</h3>
+        <p className="text-sm opacity-90 mb-6">Pick one — we'll tune voices & expressions accordingly.</p>
+
+        <div className="flex flex-col md:flex-row gap-4 justify-center">
+          {langs.map((L) => (
+            <motion.button
+              key={L.id}
+              whileHover={{ y: -6 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => onChooseLang(L.id)}
+              className="px-6 py-3 rounded-xl border border-white/20 min-w-[160px] font-medium"
+              style={{ background: "linear-gradient(90deg, rgba(255,215,0,0.12), rgba(255,255,255,0.02))" }}
+            >
+              {L.label}
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+// components/ActorSelection.jsx
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+/**
+ * Props:
+ * - lang: 'mal'|'eng'|'hin'
+ * - onChooseActor: (actorKey) => {}
+ *
+ * Place actor images in public/actors/<key>.png
+ * Keys used: dulquer, mohanlal, mammootty, scarlett, leo, tom, amitabh, salman, alia
+ */
+const ACTORS = {
+  mal: [
+    { key: "dulquer", name: "Dulquer Salmaan", img: "/actors/dulquer.png" },
+    { key: "mohanlal", name: "Mohanlal", img: "/actors/mohanlal.png" },
+    { key: "mammootty", name: "Mammootty", img: "/actors/mammootty.png" },
+  ],
+  eng: [
+    { key: "scarlett", name: "Scarlett Johansson", img: "/actors/scarlett.png" },
+    { key: "leo", name: "Leonardo DiCaprio", img: "/actors/leo.png" },
+    { key: "tom", name: "Tom Cruise", img: "/actors/tom.png" },
+  ],
+  hin: [
+    { key: "amitabh", name: "Amitabh Bachchan", img: "/actors/amitabh.png" },
+    { key: "salman", name: "Salman Khan", img: "/actors/salman.png" },
+    { key: "alia", name: "Alia Bhatt", img: "/actors/alia.png" },
+  ],
+};
+
+export default function ActorSelection({ lang, onChooseActor }) {
+  const [blink, setBlink] = useState(true);
+
+  useEffect(() => {
+    // blinking red overlay for a few moments then turn off
+    const t1 = setTimeout(() => setBlink(false), 1400);
+    return () => clearTimeout(t1);
+  }, [lang]);
+
+  const list = ACTORS[lang] || [];
+
+  return (
+    <div className="min-h-[56vh] relative px-4">
+      <AnimatePresence>
+        {blink && (
+          <motion.div
+            key="blink"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ repeat: 4, repeatType: "reverse", duration: 0.28 }}
+            className="absolute inset-0 z-40 grid place-items-center"
+          >
+            <div className="w-full h-full bg-gradient-to-b from-red-600/70 to-black/20" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="max-w-5xl mx-auto pt-6">
+        <h3 className="text-white text-2xl font-bold mb-2">WHICH ACTOR YOU PREFER?</h3>
+        <p className="text-sm text-white/90 mb-6">Tap an actor to make the 10s wish in their voice & style (UI only — backend later).</p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {list.map((a) => (
+            <motion.button
+              key={a.key}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => onChooseActor(a.key)}
+              className="bg-white/5 backdrop-blur-md border border-white/10 p-4 rounded-xl flex flex-col items-center gap-4"
+            >
+              <div className="w-28 h-28 rounded-full overflow-hidden bg-white/5 grid place-items-center border border-white/8">
+                {/* image: add actor headshots to public/actors/ */}
+                <img src={a.img} alt={a.name} className="w-full h-full object-cover" />
+              </div>
+              <div className="text-white text-center">
+                <div className="font-semibold">{a.name}</div>
+                <div className="text-xs opacity-80 mt-1">Tap to select</div>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+// pages/index.jsx
+import React, { useState } from "react";
+import HeroIntro from "../components/HeroIntro";
+import LanguageSelect from "../components/LanguageSelect";
+import ActorSelection from "../components/ActorSelection";
+import confetti from "canvas-confetti";
+
+export default function Home() {
+  const [category, setCategory] = useState(null); // 'BIRTHDAY' | 'LOVE' | ...
+  const [stage, setStage] = useState("intro"); // intro -> language -> actor -> done
+  const [lang, setLang] = useState(null);
+  const [actor, setActor] = useState(null);
+
+  const handleChooseCategory = (c) => {
+    setCategory(c);
+    // golden stars outward then go to language selection
+    confetti({
+      particleCount: 80,
+      spread: 90,
+      origin: { y: 0.2 },
+      colors: ["#ffd700", "#fff2a6", "#ff9f1c"],
+    });
+    setTimeout(() => setStage("language"), 500);
+  };
+
+  const handleChooseLang = (l) => {
+    setLang(l);
+    // sparkles and small delay then show actors
+    confetti({
+      particleCount: 40,
+      spread: 60,
+      origin: { y: 0.35 },
+      colors: ["#f8c471", "#f7dc6f", "#f9e79f"],
+    });
+    setTimeout(() => setStage("actors"), 350);
+  };
+
+  const handleChooseActor = (a) => {
+    setActor(a);
+    // celebratory burst and then proceed to generate video (next steps)
+    confetti({
+      particleCount: 120,
+      spread: 140,
+      origin: { y: 0.2 },
+      colors: ["#ffd700", "#fff6b8", "#ff6b6b"],
+    });
+    // For now just show confirmation (the video generation step comes later)
+    setTimeout(() => setStage("done"), 500);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#0f172a] to-[#0b1221]">
+      <header className="py-6 px-4">
+        <div className="max-w-6xl mx-auto text-white flex items-center justify-between">
+          <div className="text-xl font-bold">AI Letter Generator</div>
+          <div className="text-sm opacity-90">Make it personal • Luxurious UI</div>
+        </div>
+      </header>
+
+      <main>
+        {stage === "intro" && <HeroIntro onChooseCategory={handleChooseCategory} />}
+        {stage === "language" && <LanguageSelect onChooseLang={handleChooseLang} />}
+        {stage === "actors" && <ActorSelection lang={lang} onChooseActor={handleChooseActor} />}
+
+        {stage === "done" && (
+          <div className="min-h-[40vh] grid place-items-center text-white px-4">
+            <div className="max-w-3xl text-center bg-white/5 p-8 rounded-2xl border border-white/10">
+              <h2 className="text-2xl font-bold mb-2">All set 🎉</h2>
+              <p className="opacity-90 mb-4">You chose:</p>
+              <div className="flex gap-4 justify-center items-center mb-6">
+                <div className="bg-white/6 p-3 rounded-lg">{category}</div>
+                <div className="bg-white/6 p-3 rounded-lg">{lang === "mal" ? "Malayalam" : lang === "eng" ? "English" : "Hindi"}</div>
+                <div className="bg-white/6 p-3 rounded-lg">{actor}</div>
+              </div>
+              <p className="text-sm opacity-80">Next: we’ll generate a 10s video in the selected actor’s language/voice. (Integrations coming next.)</p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <footer className="py-6 text-center text-white/60 text-sm">
+        Tip: replace public/actors portraits to use your chosen images. For actor likenesses, be mindful of rights.
+      </footer>
+    </div>
+  );
+}
